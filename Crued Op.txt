@@ -1,0 +1,261 @@
+pip install django
+
+django-admin startproject pro1
+
+python manage.py runserver
+
+python manage.py startapp b1
+
+
+employee/views
+
+def index(request):
+    return render(request, 'index.html')
+
+employee/url.py
+
+from django.contrib import admin
+from django.urls import path
+from employee import views
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', views.index, name='index'),
+]
+
+
+
+
+
+STEP 1: Create & Activate Virtual Environment (Optional but Recommended)
+python -m venv venv
+
+Activate (Windows)
+./venv\Scripts\activate
+
+
+STEP 2: Install Django
+pip install django
+
+Check version:
+django-admin --version
+
+
+STEP 3: Create Django Project
+django-admin startproject myproject
+cd myproject
+
+Project structure:
+myproject/
+│ manage.py
+│ myproject/
+│   settings.py
+│   urls.py
+│   wsgi.py
+
+
+STEP 4: Create App
+python manage.py startapp employee
+
+Structure:
+employee/
+│ models.py
+│ views.py
+│ admin.py
+│ apps.py
+
+
+STEP 5: Register App in settings.py
+myproject/settings.py
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'employee',   # ✅ add this
+]
+
+
+STEP 6: Create Database Model (10 Fields)
+employee/models.py
+from django.db import models
+
+class Employee(models.Model):
+    emp_no = models.IntegerField()
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    email = models.EmailField()
+    phone = models.CharField(max_length=15)
+    department = models.CharField(max_length=50)
+    designation = models.CharField(max_length=50)
+    salary = models.IntegerField()
+    joining_date = models.DateField()
+    resume = models.FileField(upload_to='resumes/')
+
+    def __str__(self):
+        return self.first_name
+
+👉 10 fields included
+
+STEP 7: Migrate Database
+python manage.py makemigrations
+python manage.py migrate
+
+
+STEP 8: Register Model in Admin
+employee/admin.py
+from django.contrib import admin
+from .models import Employee
+
+admin.site.register(Employee)
+
+
+STEP 9: Create Superuser
+python manage.py createsuperuser
+
+Enter:
+
+
+Username
+
+
+Email
+
+
+Password
+
+
+
+STEP 10: Create View
+employee/views.py
+from django.shortcuts import render, redirect
+from .models import Employee
+
+def employee_form(request):
+    if request.method == 'POST':
+        Employee.objects.create(
+            emp_no=request.POST['emp_no'],
+            first_name=request.POST['first_name'],
+            last_name=request.POST['last_name'],
+            email=request.POST['email'],
+            phone=request.POST['phone'],
+            department=request.POST['department'],
+            designation=request.POST['designation'],
+            salary=request.POST['salary'],
+            joining_date=request.POST['joining_date'],
+            resume=request.FILES['resume']
+        )
+        return redirect('employee_form')
+
+    return render(request, 'employee_form.html')
+
+
+STEP 11: Create Template Folder
+Inside employee app:
+employee/
+└── templates/
+    └── employee_form.html
+
+
+STEP 12: Create HTML Form (10 Fields)
+employee/templates/employee_form.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Form</title>
+</head>
+<body>
+<h2>Employee Form</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    Emp No: <input type="number" name="emp_no"><br><br>
+    First Name: <input type="text" name="first_name"><br><br>
+    Last Name: <input type="text" name="last_name"><br><br>
+    Email: <input type="email" name="email"><br><br>
+    Phone: <input type="text" name="phone"><br><br>
+    Department: <input type="text" name="department"><br><br>
+    Designation: <input type="text" name="designation"><br><br>
+    Salary: <input type="number" name="salary"><br><br>
+    Joining Date: <input type="date" name="joining_date"><br><br>
+    Resume: <input type="file" name="resume"><br><br>
+
+    <button type="submit">Save</button>
+</form>
+
+</body>
+</html>
+
+
+STEP 13: Add URL
+employee/urls.py
+from django.urls import path
+from .views import employee_form
+
+urlpatterns = [
+    path('', employee_form, name='employee_form'),
+]
+
+
+myproject/urls.py
+from django.contrib import admin
+from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('employee.urls')),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+STEP 14: Media Settings
+settings.py
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
+STEP 15: Run Server
+python manage.py runserver
+
+Open browser:
+
+
+Form: http://127.0.0.1:8000/
+
+
+Admin: http://127.0.0.1:8000/admin
+
+
+
+✅ DONE!
+You now have:
+✔ Django project
+✔ Database
+✔ Model with 10 fields
+✔ HTML form
+✔ File upload
+✔ Admin panel
+
+If you want:
+
+
+Django ModelForm
+
+
+Bootstrap design
+
+
+Show employee list
+
+
+Edit/Delete records
+
+
+👉 Just tell me 👍Is this conversation helpful so far?

@@ -1,0 +1,192 @@
+STEP 1: Update views.py
+
+employee/views.py
+
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Employee
+
+# CREATE + LIST
+def employee_form(request):
+    if request.method == 'POST':
+        Employee.objects.create(
+            emp_no=request.POST['emp_no'],
+            first_name=request.POST['first_name'],
+            last_name=request.POST['last_name'],
+            email=request.POST['email'],
+            phone=request.POST['phone'],
+            department=request.POST['department'],
+            designation=request.POST['designation'],
+            salary=request.POST['salary'],
+            joining_date=request.POST['joining_date'],
+            resume=request.FILES['resume']
+        )
+        return redirect('employee_form')
+
+    employees = Employee.objects.all()
+    return render(request, 'employee_form.html', {'employees': employees})
+
+
+# UPDATE
+def employee_update(request, id):
+    emp = get_object_or_404(Employee, id=id)
+
+    if request.method == 'POST':
+        emp.emp_no = request.POST['emp_no']
+        emp.first_name = request.POST['first_name']
+        emp.last_name = request.POST['last_name']
+        emp.email = request.POST['email']
+        emp.phone = request.POST['phone']
+        emp.department = request.POST['department']
+        emp.designation = request.POST['designation']
+        emp.salary = request.POST['salary']
+        emp.joining_date = request.POST['joining_date']
+
+        if 'resume' in request.FILES:
+            emp.resume = request.FILES['resume']
+
+        emp.save()
+        return redirect('employee_form')
+
+    return render(request, 'employee_update.html', {'emp': emp})
+
+
+# DELETE
+def employee_delete(request, id):
+    emp = get_object_or_404(Employee, id=id)
+    emp.delete()
+    return redirect('employee_form')
+
+STEP 2: Update URLs
+
+employee/urls.py
+
+from django.urls import path
+from .views import employee_form, employee_update, employee_delete
+
+urlpatterns = [
+    path('', employee_form, name='employee_form'),
+    path('update/<int:id>/', employee_update, name='employee_update'),
+    path('delete/<int:id>/', employee_delete, name='employee_delete'),
+]
+
+STEP 3: Update Employee List + Buttons
+
+Update employee_form.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Form</title>
+</head>
+<body>
+
+<h2>Add Employee</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    Emp No: <input type="number" name="emp_no"><br><br>
+    First Name: <input type="text" name="first_name"><br><br>
+    Last Name: <input type="text" name="last_name"><br><br>
+    Email: <input type="email" name="email"><br><br>
+    Phone: <input type="text" name="phone"><br><br>
+    Department: <input type="text" name="department"><br><br>
+    Designation: <input type="text" name="designation"><br><br>
+    Salary: <input type="number" name="salary"><br><br>
+    Joining Date: <input type="date" name="joining_date"><br><br>
+    Resume: <input type="file" name="resume"><br><br>
+
+    <button type="submit">Save</button>
+</form>
+
+<hr>
+
+<h2>Employee List</h2>
+
+<table border="1">
+    <tr>
+        <th>No</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for emp in employees %}
+    <tr>
+        <td>{{ emp.emp_no }}</td>
+        <td>{{ emp.first_name }} {{ emp.last_name }}</td>
+        <td>{{ emp.email }}</td>
+        <td>
+            <a href="{% url 'employee_update' emp.id %}">Edit</a> |
+            <a href="{% url 'employee_delete' emp.id %}"
+               onclick="return confirm('Are you sure?')">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
+
+STEP 4: Create Update Template
+
+Create file:
+
+employee/templates/employee_update.html
+
+
+employee_update.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Employee</title>
+</head>
+<body>
+
+<h2>Update Employee</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    Emp No: <input type="number" name="emp_no" value="{{ emp.emp_no }}"><br><br>
+    First Name: <input type="text" name="first_name" value="{{ emp.first_name }}"><br><br>
+    Last Name: <input type="text" name="last_name" value="{{ emp.last_name }}"><br><br>
+    Email: <input type="email" name="email" value="{{ emp.email }}"><br><br>
+    Phone: <input type="text" name="phone" value="{{ emp.phone }}"><br><br>
+    Department: <input type="text" name="department" value="{{ emp.department }}"><br><br>
+    Designation: <input type="text" name="designation" value="{{ emp.designation }}"><br><br>
+    Salary: <input type="number" name="salary" value="{{ emp.salary }}"><br><br>
+    Joining Date: <input type="date" name="joining_date" value="{{ emp.joining_date }}"><br><br>
+    Resume: <input type="file" name="resume"><br><br>
+
+    <button type="submit">Update</button>
+</form>
+
+<a href="/">Back</a>
+
+</body>
+</html>
+
+STEP 5: Run Server
+python manage.py runserver
+
+✅ FINAL RESULT
+
+✔ Add employee
+✔ View employee list
+✔ Update employee
+✔ Delete employee
+✔ File upload working
+
+If you want next:
+
+ModelForm version
+
+Bootstrap UI
+
+Search employee
+
+Pagination
+
+Login authentication
+
+Just tell me 😄
